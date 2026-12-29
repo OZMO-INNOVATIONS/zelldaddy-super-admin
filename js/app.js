@@ -112,12 +112,13 @@ function badge(status) {
   return `<span class="badge ${cls}">${esc(String(status ?? '—').replace(/_/g, ' '))}</span>`;
 }
 
-function toast(msg) {
+function toast(msg, isError = false) {
   const el = $('#toast');
   el.textContent = msg;
+  el.classList.toggle('error', isError);
   el.classList.add('show');
   clearTimeout(window.__toastTimer);
-  window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  window.__toastTimer = setTimeout(() => el.classList.remove('show'), isError ? 4500 : 2800);
 }
 
 function openDrawer(title, html) {
@@ -196,47 +197,16 @@ async function renderDashboard() {
           <p class="page-subtitle">Monitor your marketplace, manage users and track platform performance · ${new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
         </div>
         <div style="display:flex; gap:8px;">
-          <button class="btn" id="refreshViewBtn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
-            Refresh
-          </button>
+          <button class="btn" id="refreshViewBtn">Refresh</button>
           <button class="btn btn-primary" data-nav="users">Manage Users</button>
         </div>
       </div>
 
       <div class="kpi-grid">
-        <div class="card kpi-card kpi-hero">
-          <div class="kpi-top">
-            <span>Platform Revenue</span>
-            <span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${ICONS.trending}</svg></span>
-          </div>
-          <div class="kpi-value">${rupees(dash.total_revenue_paise)}</div>
-          <div class="kpi-meta">Verified Razorpay payments</div>
-        </div>
-        <div class="card kpi-card">
-          <div class="kpi-top">
-            <span>Total Users</span>
-            <span class="kpi-icon accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${ICONS.users}</svg></span>
-          </div>
-          <div class="kpi-value">${Number(dash.total_users ?? 0).toLocaleString('en-IN')}</div>
-          <div class="kpi-meta">${Number(dash.active_users ?? 0).toLocaleString('en-IN')} active accounts</div>
-        </div>
-        <div class="card kpi-card">
-          <div class="kpi-top">
-            <span>Active Listings</span>
-            <span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${ICONS.grid}</svg></span>
-          </div>
-          <div class="kpi-value">${Number(dash.active_listings ?? 0).toLocaleString('en-IN')}</div>
-          <div class="kpi-meta">${Number(dash.pending_listings ?? 0)} pending review · ${Number(dash.sold_listings ?? 0)} sold</div>
-        </div>
-        <div class="card kpi-card">
-          <div class="kpi-top">
-            <span>Open Reports</span>
-            <span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${ICONS.shield}</svg></span>
-          </div>
-          <div class="kpi-value">${Number(dash.open_reports ?? 0).toLocaleString('en-IN')}</div>
-          <div class="kpi-meta">Pending moderation queue</div>
-        </div>
+        <div class="card kpi-card"><div class="kpi-top"><span>Total Users</span></div><div class="kpi-value">${Number(dash.total_users ?? 0).toLocaleString('en-IN')}</div><div class="kpi-meta">${Number(dash.active_users ?? 0).toLocaleString('en-IN')} active accounts</div></div>
+        <div class="card kpi-card"><div class="kpi-top"><span>Active Listings</span></div><div class="kpi-value">${Number(dash.active_listings ?? 0).toLocaleString('en-IN')}</div><div class="kpi-meta">${Number(dash.pending_listings ?? 0)} pending review · ${Number(dash.sold_listings ?? 0)} sold</div></div>
+        <div class="card kpi-card"><div class="kpi-top"><span>Platform Revenue</span></div><div class="kpi-value">${rupees(dash.total_revenue_paise)}</div><div class="kpi-meta">Verified Razorpay payments</div></div>
+        <div class="card kpi-card"><div class="kpi-top"><span>Open Reports</span></div><div class="kpi-value">${Number(dash.open_reports ?? 0).toLocaleString('en-IN')}</div><div class="kpi-meta">Pending moderation queue</div></div>
       </div>
 
       <div class="two-col-grid">
@@ -245,21 +215,21 @@ async function renderDashboard() {
           ${analytics?.categoryDistribution?.length
             ? `<div class="bar-chart">${analytics.categoryDistribution.slice(0, 8).map((c) => `
                 <div class="bar-row">
-                  <span class="bar-label" title="${esc(c.name)}">${esc(c.name)}</span>
+                  <span>${esc(c.name)}</span>
                   <div class="bar-track"><div class="bar-fill brand" style="width:${Math.round((Number(c.listings_count) / maxCat) * 100)}%"></div></div>
-                  <strong style="text-align:right; font-variant-numeric:tabular-nums;">${Number(c.listings_count)}</strong>
+                  <strong style="text-align:right;">${Number(c.listings_count)}</strong>
                 </div>`).join('')}</div>`
             : `<div class="empty-state">No category distribution data yet.</div>`}
         </div>
 
         <div class="card">
-          <div class="card-header"><h3 class="card-title">Last 30 Days Summary</h3><span class="badge badge-info">Live</span></div>
+          <div class="card-header"><h3 class="card-title">Last 30 Days Summary</h3></div>
           ${analytics?.totals ? `
-            <div style="display:grid; gap:10px;">
-              <div class="summary-row"><span>New Registrations</span><strong>${analytics.totals.new_users_period}</strong></div>
-              <div class="summary-row"><span>Listings Created</span><strong>${analytics.totals.new_listings_period}</strong></div>
-              <div class="summary-row"><span>Total Offers</span><strong>${analytics.totals.total_offers}</strong></div>
-              <div class="summary-row"><span>Successful Payments</span><strong>${analytics.totals.total_transactions}</strong></div>
+            <div style="display:grid; gap:12px;">
+              <div style="display:flex; justify-content:space-between;"><span>New Registrations</span><strong>${analytics.totals.new_users_period}</strong></div>
+              <div style="display:flex; justify-content:space-between;"><span>Listings Created</span><strong>${analytics.totals.new_listings_period}</strong></div>
+              <div style="display:flex; justify-content:space-between;"><span>Total Offers</span><strong>${analytics.totals.total_offers}</strong></div>
+              <div style="display:flex; justify-content:space-between;"><span>Successful Payments</span><strong>${analytics.totals.total_transactions}</strong></div>
             </div>
           ` : `<div class="empty-state">Analytics endpoint unavailable for this role.</div>`}
         </div>
@@ -377,21 +347,16 @@ async function openUserDetailDrawer(userId) {
 
 async function renderListings() {
   const listings = await api.listings('', 100);
-  const q = state.globalQuery.toLowerCase();
-  const filtered = q
-    ? listings.filter((l) => [l.title, l.city, l.area, l.status, l.id].some((v) => String(v || '').toLowerCase().includes(q)))
-    : listings;
   return `
     <div class="view-panel">
       <div class="page-header">
         <div><h1 class="page-title">Listings Management</h1><p class="page-subtitle">Approve, pause, or remove marketplace listings in real time.</p></div>
-        <span class="badge badge-neutral">${filtered.length} listings</span>
       </div>
       <div class="card table-wrap">
         <table>
           <thead><tr><th>Title</th><th>Price</th><th>Location</th><th>Status</th><th>Created</th><th>Moderation</th></tr></thead>
           <tbody>
-            ${filtered.length ? filtered.map((l) => `
+            ${listings.length ? listings.map((l) => `
               <tr>
                 <td><strong>${esc(l.title)}</strong><div style="font-size:11px; color:var(--text-muted);">${esc(l.id.slice(0, 12))}…</div></td>
                 <td>${rupees(l.price_paise)}</td>
@@ -661,28 +626,13 @@ async function renderRoute(route) {
 }
 
 async function checkSystemStatus() {
-  const apiLabel = $('#sidebarApiLabel');
-  if (apiLabel) {
-    try {
-      apiLabel.textContent = new URL(getApiBase()).host;
-    } catch {
-      apiLabel.textContent = getApiBase();
-    }
-  }
-  const loginDot = $('#loginStatusDot');
-  const loginText = $('#loginStatusText');
   try {
     const h = await api.health();
-    const ok = Boolean(h.database?.connected);
-    $('#systemStatusDot').className = `status-dot ${ok ? 'ok' : 'err'}`;
-    $('#systemStatusText').textContent = ok ? `API Online · ${h.database.latencyMs}ms` : 'DB Degraded';
-    if (loginDot) loginDot.className = `status-dot ${ok ? 'ok' : 'err'}`;
-    if (loginText) loginText.textContent = ok ? `Backend Online · ${h.database.latencyMs}ms` : 'Database Degraded';
+    $('#systemStatusDot').className = `status-dot ${h.database?.connected ? 'ok' : 'err'}`;
+    $('#systemStatusText').textContent = h.database?.connected ? `API Online · ${h.database.latencyMs}ms` : 'DB Degraded';
   } catch {
     $('#systemStatusDot').className = 'status-dot err';
     $('#systemStatusText').textContent = 'API Offline';
-    if (loginDot) loginDot.className = 'status-dot err';
-    if (loginText) loginText.textContent = 'Backend Unreachable';
   }
 }
 
@@ -720,9 +670,13 @@ document.addEventListener('click', async (e) => {
     const target = userAction.dataset.target;
     const status = userAction.dataset.userAction;
     if (!confirm(`Change user status to "${status}"?`)) return;
-    await api.updateUserStatus(target, status, `Updated via Super Admin UI`);
-    toast(`User status updated to ${status}`);
-    openUserDetailDrawer(target);
+    try {
+      await api.updateUserStatus(target, status, `Updated via Super Admin UI`);
+      toast(`User status updated to ${status}`);
+      openUserDetailDrawer(target);
+    } catch (err) {
+      toast(`${err.code ? `[${err.code}] ` : ''}${err.message}`, true);
+    }
     return;
   }
 
@@ -731,9 +685,13 @@ document.addEventListener('click', async (e) => {
     const id = modBtn.dataset.modListing;
     const status = modBtn.dataset.status;
     if (!confirm(`Set listing status to "${status}"?`)) return;
-    await api.moderateListing(id, status, `Moderated via Super Admin UI`);
-    toast(`Listing marked ${status}`);
-    renderRoute('listings');
+    try {
+      await api.moderateListing(id, status, `Moderated via Super Admin UI`);
+      toast(`Listing marked ${status}`);
+      renderRoute('listings');
+    } catch (err) {
+      toast(`${err.code ? `[${err.code}] ` : ''}${err.message}`, true);
+    }
     return;
   }
 
@@ -772,9 +730,13 @@ document.addEventListener('click', async (e) => {
     const bucket = delFile.dataset.delBucket;
     const path = delFile.dataset.delFile;
     if (!confirm(`Permanently delete ${bucket}/${path}?`)) return;
-    await api.storageDeleteFile(bucket, path);
-    toast('File deleted');
-    closeDrawer();
+    try {
+      await api.storageDeleteFile(bucket, path);
+      toast('File deleted');
+      closeDrawer();
+    } catch (err) {
+      toast(`${err.code ? `[${err.code}] ` : ''}${err.message}`, true);
+    }
     return;
   }
 
@@ -800,38 +762,14 @@ $('#globalSearch').addEventListener('input', (e) => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(() => {
     state.globalQuery = e.target.value.trim();
-    if (['users', 'listings'].includes(state.route)) renderRoute(state.route);
-  }, 200);
-});
-
-// Keyboard shortcuts: Cmd/Ctrl+K to focus search, Esc to close drawer
-document.addEventListener('keydown', (e) => {
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-    e.preventDefault();
-    $('#globalSearch')?.focus();
-  } else if (e.key === 'Escape') {
-    closeDrawer();
-    $('#sidebar')?.classList.remove('mobile-open');
-  }
-});
-
-// Login UI helpers
-$('#togglePasswordBtn')?.addEventListener('click', () => {
-  const input = $('#loginPassword');
-  input.type = input.type === 'password' ? 'text' : 'password';
-});
-$('#toggleApiBtn')?.addEventListener('click', () => {
-  const wrap = $('#apiFieldWrap');
-  wrap.style.display = wrap.style.display === 'none' ? 'flex' : 'none';
+    if (state.route === 'users') renderRoute('users');
+  }, 220);
 });
 
 $('#loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const errEl = $('#loginError');
-  const btn = $('#loginBtn');
   errEl.style.display = 'none';
-  btn.disabled = true;
-  btn.textContent = 'Signing in…';
   setApiBase($('#apiBaseInput').value.trim());
 
   try {
@@ -848,11 +786,11 @@ $('#loginForm').addEventListener('submit', async (e) => {
     checkSystemStatus();
     renderRoute(window.location.hash.replace('#', '') || 'dashboard');
   } catch (err) {
-    errEl.textContent = err.message || 'Sign in failed';
+    const meta = [err.status ? `HTTP ${err.status}` : '', err.code || '', err.requestId ? `Ref: ${err.requestId}` : '']
+      .filter(Boolean)
+      .join(' · ');
+    errEl.innerHTML = `<strong>${esc(err.message || 'Sign in failed')}</strong>${meta ? `<div style="margin-top:4px; opacity:0.8; font-size:11.5px;">${esc(meta)}</div>` : ''}`;
     errEl.style.display = 'block';
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Sign In to Control Center';
   }
 });
 

@@ -35,20 +35,32 @@ export function clearSession() {
 
 export async function apiRequest(path, options = {}) {
   const token = getToken();
-  const res = await fetch(`${getApiBase()}${path}`, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(options.headers || {}),
-    },
-  });
+  let res;
+  try {
+    res = await fetch(`${getApiBase()}${path}`, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(options.headers || {}),
+      },
+    });
+  } catch (networkErr) {
+    const err = new Error('Network or CORS error: unable to reach backend API');
+    err.status = 0;
+    err.code = 'NETWORK_ERROR';
+    throw err;
+  }
 
   const payload = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(payload?.message || `HTTP ${res.status}`);
+    const detailMsg = Array.isArray(payload?.error?.details) && payload.error.details[0]?.message
+      ? ` (${payload.error.details[0].message})`
+      : '';
+    const err = new Error(`${payload?.message || `HTTP ${res.status}`}${detailMsg}`);
     err.status = res.status;
-    err.code = payload?.errorCode || 'REQUEST_ERROR';
+    err.code = payload?.error?.code || payload?.errorCode || 'REQUEST_ERROR';
+    err.requestId = payload?.meta?.request_id || payload?.requestId || '';
     throw err;
   }
   return payload?.data !== undefined ? payload.data : payload;
