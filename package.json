@@ -1,0 +1,12 @@
+{
+  "name": "zelldaddy-super-admin",
+  "version": "2.0.0",
+  "private": true,
+  "description": "ZellDaddy Enterprise Super Admin Control Center",
+  "type": "module",
+  "scripts": {
+    "dev": "python3 -m http.server 8080 --bind 127.0.0.1",
+    "start": "python3 -m http.server 8080 --bind 127.0.0.1",
+    "deploy": "npx vercel --prod"
+  }
+}

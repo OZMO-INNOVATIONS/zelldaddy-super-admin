@@ -4,7 +4,7 @@ const STORAGE_KEY_API = 'zd_admin_api_base';
 const STORAGE_KEY_USER = 'zd_admin_user';
 
 export function getApiBase() {
-  return (localStorage.getItem(STORAGE_KEY_API) || 'http://localhost:3000/api/v1').replace(/\/$/, '');
+  return (localStorage.getItem(STORAGE_KEY_API) || 'https://zelldaddy-backend.vercel.app/api/v1').replace(/\/$/, '');
 }
 
 export function setApiBase(url) {
