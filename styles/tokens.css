@@ -1,38 +1,41 @@
 /* ==========================================================================
-   ZellDaddy Super Admin — Design Tokens (Finexy-inspired Minimal Enterprise)
+   ZellDaddy Super Admin — Official Brand Tokens
+   The Handover Z · SELL · OWN · BUY · EXCHANGE
    ========================================================================== */
 :root {
   /* Core Surfaces */
-  --bg-canvas: #f3f4f3;
+  --bg-canvas: #f2f3ee;
   --bg-surface: #ffffff;
-  --bg-surface-muted: #f8f9f8;
-  --bg-hover: #f1f2f1;
-  --bg-active: #171717;
+  --bg-surface-muted: #f7f8f4;
+  --bg-hover: #eceee7;
+  --bg-active: #111211;
 
   /* Typography */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Text Colors */
-  --text-primary: #171717;
-  --text-secondary: #666b68;
-  --text-muted: #8b908d;
+  --text-primary: #111211;
+  --text-secondary: #5c605c;
+  --text-muted: #848983;
   --text-inverse: #ffffff;
 
   /* Borders & Shadows */
-  --border-subtle: rgba(23, 23, 23, 0.07);
-  --border-strong: rgba(23, 23, 23, 0.14);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03), 0 8px 24px rgba(0, 0, 0, 0.03);
-  --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
-  --shadow-drawer: -12px 0 40px rgba(0, 0, 0, 0.10);
+  --border-subtle: rgba(17, 18, 17, 0.08);
+  --border-strong: rgba(17, 18, 17, 0.16);
+  --shadow-card: 0 1px 2px rgba(17, 18, 17, 0.03), 0 8px 24px rgba(17, 18, 17, 0.035);
+  --shadow-float: 0 10px 30px rgba(17, 18, 17, 0.07), 0 1px 3px rgba(17, 18, 17, 0.04);
+  --shadow-drawer: -12px 0 40px rgba(17, 18, 17, 0.12);
 
-  /* Brand & Semantic Accents */
-  --brand: #ff5a1f;
-  --brand-soft: rgba(255, 90, 31, 0.10);
+  /* Official ZellDaddy Brand Accents */
+  --brand: #65c81c;
+  --brand-lime: #b8fa38;
+  --brand-obsidian: #111211;
+  --brand-soft: rgba(184, 250, 56, 0.22);
   --success: #15803d;
   --success-bg: #dcfce7;
-  --warning: #b45309;
-  --warning-bg: #fef3c7;
+  --warning: #a16207;
+  --warning-bg: #fef9c3;
   --danger: #b91c1c;
   --danger-bg: #fee2e2;
   --info: #1d4ed8;

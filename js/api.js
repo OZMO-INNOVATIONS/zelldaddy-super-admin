@@ -2,27 +2,13 @@
 const STORAGE_KEY_TOKEN = 'zd_admin_access_token';
 const STORAGE_KEY_API = 'zd_admin_api_base';
 const STORAGE_KEY_USER = 'zd_admin_user';
-const DEFAULT_API_BASE = 'https://zelldaddy-backend-ce56.vercel.app/api/v1';
-const LEGACY_API_BASES = new Set([
-  'http://localhost:3000/api/v1',
-  'https://zelldaddy-backend.vercel.app/api/v1',
-]);
 
 export function getApiBase() {
-  const saved = (localStorage.getItem(STORAGE_KEY_API) || '').replace(/\/$/, '');
-  if (!saved || LEGACY_API_BASES.has(saved)) {
-    if (saved) localStorage.setItem(STORAGE_KEY_API, DEFAULT_API_BASE);
-    return DEFAULT_API_BASE;
-  }
-  return saved;
+  return (localStorage.getItem(STORAGE_KEY_API) || 'https://zelldaddy-backend.vercel.app/api/v1').replace(/\/$/, '');
 }
 
 export function setApiBase(url) {
-  let clean = String(url || '').trim().replace(/\/+$/, '');
-  if (clean && !/\/api\/v\d+$/i.test(clean)) {
-    clean = `${clean}/api/v1`;
-  }
-  localStorage.setItem(STORAGE_KEY_API, clean || DEFAULT_API_BASE);
+  localStorage.setItem(STORAGE_KEY_API, url.replace(/\/$/, ''));
 }
 
 export function getToken() {
